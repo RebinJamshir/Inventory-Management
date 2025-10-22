@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermarket POS System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: #2e7d32;
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4caf50;
+        }
+
+        .btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .filter-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .filter-btn.active {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .item-category {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .item-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 10px 0;
+        }
+
+        .item-stock {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .stock-low {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .item-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-subtract {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Supermarket POS & Inventory System</h1>
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="stat-value" id="totalItems">0</span>
+                    <span class="stat-label">Total Items</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value" id="totalValue">$0.00</span>
+                    <span class="stat-label">Inventory Value</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value" id="totalStock">0</span>
+                    <span class="stat-label">Total Units</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value" id="lowStock">0</span>
+                    <span class="stat-label">Low Stock</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>Add New Item</h2>
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="name">
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="number" id="price" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="category">
+                        <option value="">Select Category</option>
+                        <option value="Vegetables">Vegetables</option>
+                        <option value="Fruits">Fruits</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Bakery">Bakery</option>
+                        <option value="Meat">Meat</option>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="quantity" min="0" value="0">
+                </div>
+                <button class="btn" onclick="addNewItem()">Add Item</button>
+            </div>
+
+            <div class="card">
+                <h2>Inventory</h2>
+                <div class="filters" id="filters"></div>
+                <div class="items-grid" id="itemsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var items = [
+            {id: 1, name: 'Tomatoes', price: 2.99, category: 'Vegetables', quantity: 45},
+            {id: 2, name: 'Apples', price: 3.49, category: 'Fruits', quantity: 60},
+            {id: 3, name: 'Milk', price: 4.29, category: 'Dairy', quantity: 8},
+            {id: 4, name: 'Bread', price: 2.49, category: 'Bakery', quantity: 25},
+            {id: 5, name: 'Chicken', price: 8.99, category: 'Meat', quantity: 15}
+        ];
+
+        var currentFilter = 'All';
+        var categories = ['All', 'Vegetables', 'Fruits', 'Dairy', 'Bakery', 'Meat', 'Beverages', 'Snacks', 'Other'];
+
+        function addNewItem() {
+            var name = document.getElementById('name').value;
+            var price = document.getElementById('price').value;
+            var category = document.getElementById('category').value;
+            var quantity = document.getElementById('quantity').value;
+
+            if (!name || !price || !category) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            var newItem = {
+                id: Date.now(),
+                name: name,
+                price: parseFloat(price),
+                category: category,
+                quantity: parseInt(quantity)
+            };
+
+            items.push(newItem);
+            
+            document.getElementById('name').value = '';
+            document.getElementById('price').value = '';
+            document.getElementById('category').value = '';
+            document.getElementById('quantity').value = '0';
+            
+            render();
+        }
+
+        function render() {
+            renderFilters();
+            renderItems();
+            renderStats();
+        }
+
+        function renderFilters() {
+            var container = document.getElementById('filters');
+            var html = '';
+            for (var i = 0; i < categories.length; i++) {
+                var cat = categories[i];
+                var activeClass = currentFilter === cat ? 'active' : '';
+                html += '<button class="filter-btn ' + activeClass + '" onclick="setFilter(\'' + cat + '\')">' + cat + '</button>';
+            }
+            container.innerHTML = html;
+        }
+
+        function setFilter(category) {
+            currentFilter = category;
+            render();
+        }
+
+        function renderItems() {
+            var container = document.getElementById('itemsGrid');
+            var filtered = [];
+            
+            if (currentFilter === 'All') {
+                filtered = items;
+            } else {
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].category === currentFilter) {
+                        filtered.push(items[i]);
+                    }
+                }
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty">No items found</div>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < filtered.length; i++) {
+                var item = filtered[i];
+                var stockClass = item.quantity < 10 ? 'stock-low' : '';
+                html += '<div class="item">' +
+                    '<div class="item-name">' + item.name + '</div>' +
+                    '<div class="item-category">' + item.category + '</div>' +
+                    '<div class="item-price">$' + item.price.toFixed(2) + '</div>' +
+                    '<div class="item-stock ' + stockClass + '">Stock: ' + item.quantity + ' units</div>' +
+                    '<div class="item-actions">' +
+                    '<button class="action-btn btn-add" onclick="changeQuantity(' + item.id + ', 1)">Add</button>' +
+                    '<button class="action-btn btn-subtract" onclick="changeQuantity(' + item.id + ', -1)">Remove</button>' +
+                    '<button class="action-btn btn-delete" onclick="deleteItem(' + item.id + ')">Delete</button>' +
+                    '</div>' +
+                    '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function renderStats() {
+            var totalValue = 0;
+            var totalStock = 0;
+            var lowStockCount = 0;
+
+            for (var i = 0; i < items.length; i++) {
+                totalValue += items[i].price * items[i].quantity;
+                totalStock += items[i].quantity;
+                if (items[i].quantity < 10) {
+                    lowStockCount++;
+                }
+            }
+
+            document.getElementById('totalItems').textContent = items.length;
+            document.getElementById('totalValue').textContent = '$' + totalValue.toFixed(2);
+            document.getElementById('totalStock').textContent = totalStock;
+            document.getElementById('lowStock').textContent = lowStockCount;
+        }
+
+        function changeQuantity(id, change) {
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].id === id) {
+                    items[i].quantity = Math.max(0, items[i].quantity + change);
+                    break;
+                }
+            }
+            render();
+        }
+
+        function deleteItem(id) {
+            if (confirm('Delete this item?')) {
+                var newItems = [];
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].id !== id) {
+                        newItems.push(items[i]);
+                    }
+                }
+                items = newItems;
+                render();
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>
